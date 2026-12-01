@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKANSA ARENA: Duel Cerdas Cermat — SMKN 1 Cibinong</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Digital TV Display), Montserrat & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Poppins"', 'sans-serif'],
+                        display: ['"Montserrat"', 'sans-serif'],
+                        digital: ['"Orbitron"', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#050814',
+                            panel: '#0b1229',
+                            card: '#111b3b',
+                            border: '#1e2f63',
+                            gold: '#fbbf24',
+                            goldDark: '#d97706',
+                            cyan: '#06b6d4',
+                            magenta: '#ec4899'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 20px rgba(6, 182, 212, 0.35), inset 0 0 12px rgba(6, 182, 212, 0.15)',
+                        'neon-magenta': '0 0 20px rgba(236, 72, 153, 0.35), inset 0 0 12px rgba(236, 72, 153, 0.15)',
+                        'neon-gold': '0 0 25px rgba(251, 191, 36, 0.4), inset 0 0 15px rgba(251, 191, 36, 0.2)',
+                        'tv-card': '0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(251, 191, 36, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #050814;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* TV Studio Spotlight Beams & Grid Background */
+        .studio-stage {
+            background:
+                radial-gradient(ellipse 65% 45% at 20% 0%, rgba(6, 182, 212, 0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 65% 45% at 80% 0%, rgba(236, 72, 153, 0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 80% 50% at 50% 100%, rgba(251, 191, 36, 0.12) 0%, transparent 75%),
+                linear-gradient(180deg, #050814 0%, #091026 50%, #040711 100%);
+        }
+
+        .studio-grid-overlay {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Beveled TV Quiz Option Button */
+        .quiz-option-btn {
+            position: relative;
+            background: linear-gradient(180deg, #131f44 0%, #0b132b 100%);
+            border: 1.5px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .quiz-option-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, #1b2c5e 0%, #111d42 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(251, 191, 36, 0.2);
+        }
+
+        .quiz-option-btn:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .quiz-option-correct {
+            background: linear-gradient(180deg, #065f46 0%, #064e3b 100%) !important;
+            border-color: #34d399 !important;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.5) !important;
+        }
+
+        .quiz-option-wrong {
+            background: linear-gradient(180deg, #881337 0%, #4c0519 100%) !important;
+            border-color: #fb7185 !important;
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.5) !important;
+        }
+
+        .quiz-option-dimmed {
+            opacity: 0.45;
+        }
+
+        /* Timer Urgent Heartbeat Pulse */
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.5)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 16px rgba(244, 63, 94, 0.95)); }
+        }
+        .timer-urgent {
+            animation: urgentPulse 0.65s infinite ease-in-out;
+        }
+
+        /* Gold Metallic Text Gradient */
+        .text-gold-metallic {
+            background: linear-gradient(180deg, #fef08a 0%, #fbbf24 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="studio-stage studio-grid-overlay flex flex-col selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Confetti Overlay for Winner Podium -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==================== BROADCAST TOP HEADER BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-amber-500/20">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            
+            <!-- TV Show Brand Identity (DKV Touch) -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 p-0.5 shadow-neon-gold shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center relative overflow-hidden">
+                        <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none">
+                            <!-- Spotlight Rays -->
+                            <path d="M24 4L10 42H38L24 4Z" fill="url(#beamGrad)" opacity="0.35"/>
+                            <!-- Shield / Diamond Frame -->
+                            <path d="M24 7L39 16V32L24 41L9 32V16L24 7Z" stroke="#FBBF24" stroke-width="2.5"/>
+                            <!-- Lightning Bolt / Buzz Icon -->
+                            <path d="M26 12L17 25H24L22 36L31 23H24L26 12Z" fill="#06B6D4" stroke="#FEF08A" stroke-width="1"/>
+                            <defs>
+                                <linearGradient id="beamGrad" x1="24" y1="4" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#FBBF24"/>
+                                    <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-black text-base sm:text-xl tracking-wider text-gold-metallic uppercase">
+                            SKANSA ARENA
+                        </span>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-display font-extrabold tracking-widest uppercase text-white animate-pulse">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span> LIVE STUDIO
+                        </span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs font-medium text-slate-400 tracking-wide">
+                        Duel Cerdas Cermat • SMKN 1 Cibinong
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Studio Controls -->
+            <div class="flex items-center gap-2">
+                <button id="btn-quit-match" onclick="confirmQuitToLobby()" class="hidden px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950 text-slate-300 hover:text-rose-200 border border-slate-700 hover:border-rose-500/50 text-xs font-bold transition-all flex items-center gap-1.5">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Lobi</span>
+                </button>
+
+                <button id="btn-sound" onclick="toggleAudioMute()" title="Efek Suara Studio"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-300 text-xs font-bold transition-all">
+                    <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span id="label-sound" class="hidden sm:inline">SFX ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN BROADCAST VIEWPORT ==================== -->
+    <main class="flex-1 flex flex-col justify-center max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 1: STUDIO LOBBY & MATCH SETUP                            -->
+        <!-- =============================================================== -->
+        <section id="screen-lobby" class="space-y-5">
+            
+            <!-- TV Banner Intro -->
+            <div class="text-center max-w-2xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-display font-bold tracking-wider uppercase mb-2">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Grand Quiz Show Edition
+                </div>
+                <h1 class="font-display font-black text-2xl sm:text-4xl text-white tracking-tight uppercase leading-tight">
+                    ADU CEPAT & TEPAT DI <span class="text-gold-metallic">PANGGUNG SKANSA!</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+                    Jawab lebih cepat untuk meraih <span class="text-amber-300 font-bold">⚡ Bonus Kecepatan hingga +50 Poin</span> per soal!
+                </p>
+            </div>
+
+            <!-- Setup Card Container -->
+            <div class="bg-studio-panel/90 backdrop-blur-md rounded-3xl p-4 sm:p-7 shadow-tv-card border border-slate-700/70 space-y-6">
+                
+                <!-- Step 1: Game Mode (Duel 2 Pemain vs Solo) -->
+                <div>
+                    <label class="block text-xs font-display font-extrabold uppercase tracking-wider text-amber-400 mb-2.5">
+                        1. Pilih Mode Pertandingan
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="mode-btn-duel" onclick="setGameMode('duel')"
+                            class="p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 text-left flex items-center gap-3.5 transition-all shadow-neon-gold">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-pink-500 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="swords" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-display font-extrabold text-sm sm:text-base text-white">Mode Duel (2 Pemain)</div>
+                                <div class="text-xs text-slate-300">Bergantian 1 perangkat dengan layar anti-intip</div>
+                            </div>
+                        </button>
+
+                        <button type="button" id="mode-btn-solo" onclick="setGameMode('solo')"
+                            class="p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left flex items-center gap-3.5 transition-all">
+                            <div class="w-11 h-11 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="user" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-display font-extrabold text-sm sm:text-base text-white">Mode Solo (Latihan)</div>
+                                <div class="text-xs text-slate-400">Uji wawasan & kejar rekor skor pribadimu</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Player Contenders Setup -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="players-setup-grid">
+                    <!-- Player 1 (Cyan Corner) -->
+                    <div class="p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/40 shadow-neon-cyan space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-cyan-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Sudut Biru • Pemain 1
+                            </span>
+                            <div class="flex gap-1" id="p1-avatars">
+                                <button type="button" onclick="selectAvatar(1, '🎨')" class="p1-av w-7 h-7 rounded-lg bg-cyan-500/30 border border-cyan-400 text-sm flex items-center justify-center">🎨</button>
+                                <button type="button" onclick="selectAvatar(1, '⚽')" class="p1-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">⚽</button>
+                                <button type="button" onclick="selectAvatar(1, '🚀')" class="p1-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">🚀</button>
+                                <button type="button" onclick="selectAvatar(1, '🦁')" class="p1-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">🦁</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-p1-name" maxlength="20" value="Pemain 1" placeholder="Masukkan nama Pemain 1..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-500/40 focus:border-cyan-400 text-sm font-bold text-white outline-none">
+                    </div>
+
+                    <!-- Player 2 (Magenta Corner) -->
+                    <div id="p2-setup-card" class="p-4 rounded-2xl bg-pink-950/30 border border-pink-500/40 shadow-neon-magenta space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-pink-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-pink-400"></span> Sudut Magenta • Pemain 2
+                            </span>
+                            <div class="flex gap-1" id="p2-avatars">
+                                <button type="button" onclick="selectAvatar(2, '📸')" class="p2-av w-7 h-7 rounded-lg bg-pink-500/30 border border-pink-400 text-sm flex items-center justify-center">📸</button>
+                                <button type="button" onclick="selectAvatar(2, '🏆')" class="p2-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">🏆</button>
+                                <button type="button" onclick="selectAvatar(2, '⚡')" class="p2-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">⚡</button>
+                                <button type="button" onclick="selectAvatar(2, '🦅')" class="p2-av w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center">🦅</button>
+                            </div>
+                        </div>
+                        <input type="text" id="input-p2-name" maxlength="20" value="Pemain 2" placeholder="Masukkan nama Pemain 2..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-pink-500/40 focus:border-pink-400 text-sm font-bold text-white outline-none">
+                    </div>
+                </div>
+
+                <!-- Step 3: Category Selection -->
+                <div>
+                    <label class="block text-xs font-display font-extrabold uppercase tracking-wider text-amber-400 mb-2.5">
+                        2. Pilih Kategori Soal
+                    </label>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="setCategory('DKV')" data-cat="DKV"
+                            class="cat-btn p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition-all">
+                            <div class="text-lg mb-1">🎨</div>
+                            <div class="font-display font-bold text-xs sm:text-sm text-white">DKV & Multimedia</div>
+                            <div class="text-[10px] text-amber-200/80 mt-0.5">Warna, Tipografi, Kamera</div>
+                        </button>
+                        <button type="button" onclick="setCategory('Olahraga')" data-cat="Olahraga"
+                            class="cat-btn p-3 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left transition-all">
+                            <div class="text-lg mb-1">⚽</div>
+                            <div class="font-display font-bold text-xs sm:text-sm text-white">Sepak Bola & Sport</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Klub, Piala Dunia & Atlet</div>
+                        </button>
+                        <button type="button" onclick="setCategory('Umum')" data-cat="Umum"
+                            class="cat-btn p-3 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left transition-all">
+                            <div class="text-lg mb-1">🌏</div>
+                            <div class="font-display font-bold text-xs sm:text-sm text-white">Pengetahuan Umum</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Nusantara, Sains & Dunia</div>
+                        </button>
+                        <button type="button" onclick="setCategory('Campuran')" data-cat="Campuran"
+                            class="cat-btn p-3 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left transition-all">
+                            <div class="text-lg mb-1">🎲</div>
+                            <div class="font-display font-bold text-xs sm:text-sm text-white">Campuran Semua</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Acak lintas semua topik</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Difficulty & Question Count -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Difficulty -->
+                    <div class="md:col-span-8">
+                        <label class="block text-xs font-display font-extrabold uppercase tracking-wider text-amber-400 mb-2">
+                            3. Tingkat Kesulitan & Waktu
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setDifficulty('Mudah')" data-diff="Mudah"
+                                class="diff-btn p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-center transition-all">
+                                <div class="font-display font-bold text-xs sm:text-sm text-emerald-400">MUDAH</div>
+                                <div class="text-[10px] text-slate-300 mt-0.5">20 dtk • 100 pts</div>
+                            </button>
+                            <button type="button" onclick="setDifficulty('Sedang')" data-diff="Sedang"
+                                class="diff-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-400/15 text-center transition-all">
+                                <div class="font-display font-bold text-xs sm:text-sm text-amber-300">SEDANG</div>
+                                <div class="text-[10px] text-slate-200 mt-0.5">15 dtk • 150 pts</div>
+                            </button>
+                            <button type="button" onclick="setDifficulty('Sulit')" data-diff="Sulit"
+                                class="diff-btn p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-center transition-all">
+                                <div class="font-display font-bold text-xs sm:text-sm text-rose-400">SULIT</div>
+                                <div class="text-[10px] text-slate-300 mt-0.5">10 dtk • 200 pts</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Count (15 or 20) -->
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-display font-extrabold uppercase tracking-wider text-amber-400 mb-2">
+                            4. Jumlah Soal
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setQuestionCount(15)" data-qcount="15"
+                                class="qcount-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-400/15 text-center transition-all">
+                                <div class="font-digital font-bold text-sm text-white">15 SOAL</div>
+                                <div class="text-[10px] text-amber-200">Standar TV</div>
+                            </button>
+                            <button type="button" onclick="setQuestionCount(20)" data-qcount="20"
+                                class="qcount-btn p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-center transition-all">
+                                <div class="font-digital font-bold text-sm text-slate-300">20 SOAL</div>
+                                <div class="text-[10px] text-slate-400">Maraton</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Broadcast Button -->
+                <button onclick="startQuizShow()" 
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-black text-base sm:text-lg tracking-wider uppercase shadow-neon-gold transition-all transform hover:-translate-y-0.5 active:scale-[0.99] flex items-center justify-center gap-3">
+                    <i data-lucide="tv" class="w-6 h-6"></i>
+                    <span>MULAI ACARA KUIS SEKARANG!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 2: ANTI-PEEK TURN HANDOVER OVERLAY (MODE DUEL)           -->
+        <!-- =============================================================== -->
+        <section id="screen-handover" class="hidden">
+            <div id="handover-card" class="max-w-lg mx-auto bg-studio-panel/95 backdrop-blur-xl rounded-3xl p-6 sm:p-9 border-2 border-cyan-400 shadow-neon-cyan text-center space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-digital font-bold text-amber-300 uppercase">
+                    <span id="handover-progress-label">SOAL 1 / 15</span>
+                </div>
+
+                <div class="w-20 h-20 rounded-3xl bg-slate-900 border-2 border-white/15 flex items-center justify-center text-4xl mx-auto shadow-lg" id="handover-avatar">
+                    🎨
+                </div>
+
+                <div>
+                    <p class="text-xs font-display font-bold uppercase tracking-widest text-slate-400">
+                        GILIRAN MENJAWAB BERIKUTNYA
+                    </p>
+                    <h2 id="handover-player-name" class="font-display font-black text-2xl sm:text-3xl text-cyan-300 mt-1">
+                        PEMAIN 1
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-sm mx-auto leading-relaxed">
+                        Serahkan HP/laptop kepada <strong id="handover-player-inline" class="text-white">Pemain 1</strong>. Pastikan lawan tidak mengintip layar!
+                    </p>
+                </div>
+
+                <!-- Countdown Display (3 - 2 - 1) -->
+                <div id="handover-countdown-box" class="hidden py-2">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Bersiap dalam...</div>
+                    <div id="handover-countdown-num" class="font-digital font-black text-5xl text-gold-metallic mt-1">3</div>
+                </div>
+
+                <button id="btn-handover-ready" onclick="triggerTurnCountdown()" 
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-display font-black text-base sm:text-lg tracking-wider uppercase shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    <span>SIAP MAIN!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 3: LIVE TV STAGE & QUESTION ARENA                        -->
+        <!-- =============================================================== -->
+        <section id="screen-arena" class="hidden space-y-4 sm:space-y-5">
+            
+            <!-- Top Scoreboard Pod (Player 1 vs Timer vs Player 2) -->
+            <div class="grid grid-cols-12 gap-2 sm:gap-4 items-center">
+                
+                <!-- Player 1 Score Pod -->
+                <div id="pod-p1" class="col-span-5 sm:col-span-5 bg-studio-panel/90 rounded-2xl p-2.5 sm:p-3.5 border-2 border-cyan-500/40 transition-all duration-300">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="arena-p1-avatar" class="text-lg sm:text-xl shrink-0">🎨</span>
+                            <div class="min-w-0">
+                                <div id="arena-p1-name" class="font-display font-extrabold text-xs sm:text-sm text-cyan-300 truncate">Pemain 1</div>
+                                <div id="arena-p1-status" class="text-[10px] font-semibold text-slate-400">Menunggu</div>
+                            </div>
+                        </div>
+                        <div id="arena-p1-score" class="font-digital font-black text-lg sm:text-2xl text-white shrink-0">0</div>
+                    </div>
+                </div>
+
+                <!-- Center Circular TV Timer -->
+                <div class="col-span-2 sm:col-span-2 flex flex-col items-center justify-center">
+                    <div id="timer-ring-wrapper" class="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                            <circle cx="32" cy="32" r="27" stroke="rgba(255,255,255,0.12)" stroke-width="5" fill="#070d1f"/>
+                            <circle id="timer-circle-progress" cx="32" cy="32" r="27" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" fill="none"
+                                stroke-dasharray="169.65" stroke-dashoffset="0" class="transition-all duration-200"/>
+                        </svg>
+                        <span id="timer-seconds-text" class="absolute font-digital font-black text-base sm:text-xl text-white">15</span>
+                    </div>
+                </div>
+
+                <!-- Player 2 Score Pod (or Solo Stats Pod) -->
+                <div id="pod-p2" class="col-span-5 sm:col-span-5 bg-studio-panel/90 rounded-2xl p-2.5 sm:p-3.5 border-2 border-pink-500/40 transition-all duration-300">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="arena-p2-avatar" class="text-lg sm:text-xl shrink-0">📸</span>
+                            <div class="min-w-0">
+                                <div id="arena-p2-name" class="font-display font-extrabold text-xs sm:text-sm text-pink-300 truncate">Pemain 2</div>
+                                <div id="arena-p2-status" class="text-[10px] font-semibold text-slate-400">Menunggu</div>
+                            </div>
+                        </div>
+                        <div id="arena-p2-score" class="font-digital font-black text-lg sm:text-2xl text-white shrink-0">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Linear Countdown Progress Bar -->
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="timer-linear-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 100%"></div>
+            </div>
+
+            <!-- Main Luxury Question Card -->
+            <div class="bg-studio-panel/95 backdrop-blur-md rounded-3xl p-5 sm:p-7 shadow-tv-card border border-amber-400/30 relative overflow-hidden">
+                <!-- Top Question Metadata -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-digital font-black text-xs">
+                            SOAL 1 / 15
+                        </span>
+                        <span id="q-category-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-cyan-500/30 text-xs font-bold">
+                            DKV & Multimedia
+                        </span>
+                    </div>
+                    <div id="active-turn-pill" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-display font-extrabold uppercase tracking-wide">
+                        Giliran: Pemain 1
+                    </div>
+                </div>
+
+                <!-- Question Prompt -->
+                <h2 id="question-text" class="font-display font-bold text-base sm:text-xl md:text-2xl text-white leading-snug min-h-[64px] flex items-center">
+                    Memuat pertanyaan...
+                </h2>
+
+                <!-- 4 TV Console Option Buttons (A, B, C, D) -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Post-Answer Feedback & Explanation Banner -->
+                <div id="answer-feedback-box" class="hidden mt-5 p-4 rounded-2xl border bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="feedback-status-badge" class="font-display font-black text-sm uppercase">BENAR!</span>
+                            <span id="feedback-speed-bonus" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-[11px] font-extrabold">
+                                ⚡ SUPER CEPAT! +45
+                            </span>
+                        </div>
+                        <p id="feedback-explanation" class="text-xs text-slate-300 leading-relaxed">
+                            Penjelasan jawaban muncul di sini.
+                        </p>
+                    </div>
+                    <button id="btn-next-question" onclick="proceedAfterAnswer()" 
+                        class="shrink-0 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <span>Lanjut</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 4: GRAND WINNER PODIUM & MATCH STATISTICS                -->
+        <!-- =============================================================== -->
+        <section id="screen-podium" class="hidden">
+            <div class="bg-studio-panel/95 backdrop-blur-xl rounded-3xl p-5 sm:p-8 shadow-tv-card border-2 border-amber-400/50 text-center space-y-6 relative overflow-hidden">
+                
+                <!-- Crown & Trophy Header -->
+                <div>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-slate-950 flex items-center justify-center mx-auto shadow-neon-gold mb-3">
+                        <i data-lucide="trophy" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+                    </div>
+                    <p class="text-xs font-display font-extrabold uppercase tracking-widest text-amber-400">
+                        HASIL AKHIR SKANSA ARENA
+                    </p>
+                    <h2 id="winner-headline" class="font-display font-black text-2xl sm:text-4xl text-gold-metallic uppercase mt-1">
+                        JUARA: PEMAIN 1!
+                    </h2>
+                    <p id="winner-subtext" class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Penampilan luar biasa di panggung cerdas cermat SMKN 1 Cibinong!
+                    </p>
+                </div>
+
+                <!-- Podium Comparison Cards -->
+                <div id="podium-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                    <!-- Player 1 Result Card -->
+                    <div id="result-card-p1" class="p-4 sm:p-5 rounded-2xl bg-cyan-950/35 border-2 border-cyan-400/60 space-y-3 relative">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span id="res-p1-avatar" class="text-2xl">🎨</span>
+                                <div>
+                                    <div id="res-p1-name" class="font-display font-extrabold text-base text-white">Pemain 1</div>
+                                    <div id="res-p1-rank-tag" class="text-[11px] font-bold text-cyan-300">Peringkat #1</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Total Skor</div>
+                                <div id="res-p1-total" class="font-digital font-black text-2xl text-cyan-300">0</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-xs">
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">Benar</div>
+                                <div id="res-p1-correct" class="font-digital font-bold text-emerald-400 mt-0.5">0/0</div>
+                            </div>
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">Skor Dasar</div>
+                                <div id="res-p1-base" class="font-digital font-bold text-white mt-0.5">0</div>
+                            </div>
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">⚡ Bonus</div>
+                                <div id="res-p1-bonus" class="font-digital font-bold text-amber-400 mt-0.5">+0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Player 2 Result Card -->
+                    <div id="result-card-p2" class="p-4 sm:p-5 rounded-2xl bg-pink-950/35 border-2 border-pink-400/60 space-y-3 relative">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span id="res-p2-avatar" class="text-2xl">📸</span>
+                                <div>
+                                    <div id="res-p2-name" class="font-display font-extrabold text-base text-white">Pemain 2</div>
+                                    <div id="res-p2-rank-tag" class="text-[11px] font-bold text-pink-300">Peringkat #2</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Total Skor</div>
+                                <div id="res-p2-total" class="font-digital font-black text-2xl text-pink-300">0</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-xs">
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">Benar</div>
+                                <div id="res-p2-correct" class="font-digital font-bold text-emerald-400 mt-0.5">0/0</div>
+                            </div>
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">Skor Dasar</div>
+                                <div id="res-p2-base" class="font-digital font-bold text-white mt-0.5">0</div>
+                            </div>
+                            <div class="bg-slate-950/60 p-2 rounded-xl">
+                                <div class="text-[10px] text-slate-400">⚡ Bonus</div>
+                                <div id="res-p2-bonus" class="font-digital font-bold text-amber-400 mt-0.5">+0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Replay & Lobby Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="rematchSameSettings()" 
+                        class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-black text-sm sm:text-base uppercase tracking-wider shadow-neon-gold transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        <span>Tanding Ulang (Rematch)</span>
+                    </button>
+                    <button onclick="returnToLobby()" 
+                        class="sm:w-auto py-3.5 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-display font-bold text-sm uppercase tracking-wider border border-slate-600 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <span>Ganti Kategori / Pemain</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+    <div id="quit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-studio-panel border border-slate-700 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Keluar ke Lobi?</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Pertandingan yang sedang berlangsung akan dihentikan dan skor saat ini tidak disimpan.
+            </p>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeQuitModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                    Lanjut Main
+                </button>
+                <button onclick="executeQuitToLobby()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT: QUESTION BANK, AUDIO & ENGINE ==================== -->
+    <script>
+        // =========================================================================
+        // 1. COMPREHENSIVE QUESTION BANK (60 QUESTIONS ACROSS 3 CATEGORIES)
+        // Ensures 20 unique questions per category & ample variety across difficulties
+        // =========================================================================
+        const QUESTION_BANK = [
+            // --- KATEGORI 1: DKV & MULTIMEDIA (20 SOAL) ---
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Model warna yang digunakan khusus untuk keperluan desain cetak (percetakan) adalah...',
+                opts: ['CMYK', 'RGB', 'HSB', 'Hexadecimal'],
+                ans: 'CMYK',
+                exp: 'CMYK (Cyan, Magenta, Yellow, Key/Black) adalah standar warna tinta untuk media cetak.'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Jenis huruf yang memiliki kait atau kaki kecil pada ujung garis hurufnya disebut...',
+                opts: ['Serif', 'Sans-Serif', 'Script', 'Monospace'],
+                ans: 'Serif',
+                exp: 'Font Serif (seperti Times New Roman) memiliki kait kecil di ujung huruf dan memberi kesan klasik/formal.'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Perangkat lunak standar industri dari Adobe yang berbasis vektor untuk membuat logo adalah...',
+                opts: ['Adobe Illustrator', 'Adobe Photoshop', 'Adobe Premiere Pro', 'Adobe Audition'],
+                ans: 'Adobe Illustrator',
+                exp: 'Adobe Illustrator mengolah grafis berbasis vektor sehingga logo tidak pecah saat diperbesar.'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Warna yang dihasilkan dari pencampuran warna primer Merah dan Kuning adalah...',
+                opts: ['Oranye (Jingga)', 'Hijau', 'Ungu', 'Cokelat'],
+                ans: 'Oranye (Jingga)',
+                exp: 'Dalam teori warna pigmen, campuran merah dan kuning menghasilkan warna sekunder oranye.'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Format file gambar yang mendukung latar belakang transparan (alpha channel) untuk web adalah...',
+                opts: ['PNG', 'JPG', 'BMP', 'RAW'],
+                ans: 'PNG',
+                exp: 'PNG (Portable Network Graphics) mendukung transparansi tanpa kehilangan kualitas (lossless).'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Ruang kosong di sekitar elemen desain yang berfungsi memberi kesan lega dan fokus disebut...',
+                opts: ['Whitespace (Negative Space)', 'Bleed Area', 'Kerning', 'Gradient'],
+                ans: 'Whitespace (Negative Space)',
+                exp: 'Whitespace meningkatkan keterbacaan dan membuat komposisi desain terlihat elegan.'
+            },
+            {
+                cat: 'DKV', diff: 'Mudah',
+                q: 'Kombinasi dua warna yang letaknya saling berseberangan tepat 180° di lingkaran warna disebut...',
+                opts: ['Komplementer', 'Analogus', 'Monokromatik', 'Triadik'],
+                ans: 'Komplementer',
+                exp: 'Warna komplementer (misal biru dan oranye) menciptakan kontras visual yang kuat dan mencolok.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Dalam tipografi, istilah untuk mengatur jarak spasi antara dua huruf secara individual adalah...',
+                opts: ['Kerning', 'Leading', 'Tracking', 'Alignment'],
+                ans: 'Kerning',
+                exp: 'Kerning mengatur ruang antar pasangan huruf tertentu agar terlihat proporsional secara visual.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Komposisi fotografi yang membagi bingkai menjadi 9 kotak sama besar dengan 4 titik fokus disebut...',
+                opts: ['Rule of Thirds', 'Golden Ratio', 'Leading Lines', 'Framing'],
+                ans: 'Rule of Thirds',
+                exp: 'Rule of Thirds menempatkan subjek utama pada garis atau titik potong sepertiga bidang foto.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Pada pengaturan kamera DSLR/Mirrorless, elemen segitiga eksposur yang mengatur kedalaman ruang (bokeh) adalah...',
+                opts: ['Aperture (Diafragma)', 'Shutter Speed', 'ISO', 'White Balance'],
+                ans: 'Aperture (Diafragma)',
+                exp: 'Bukaan lensa lebar (angka f kecil seperti f/1.8) menghasilkan latar belakang blur/bokeh yang kuat.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Ukuran resolusi standar untuk video Full HD (1080p) dengan rasio aspek 16:9 adalah...',
+                opts: ['1920 x 1080 piksel', '1280 x 720 piksel', '3840 x 2160 piksel', '1080 x 1080 piksel'],
+                ans: '1920 x 1080 piksel',
+                exp: 'Full HD memiliki lebar 1920 piksel dan tinggi 1080 piksel (rasio 16:9).'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Jarak vertikal antara satu baris teks dengan baris teks di bawahnya dalam tipografi disebut...',
+                opts: ['Leading', 'Kerning', 'Baseline', 'Cap Height'],
+                ans: 'Leading',
+                exp: 'Leading (line-height) menentukan kenyamanan mata saat membaca paragraf teks.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Sudut pengambilan gambar kamera dari bawah objek untuk memberi kesan megah, kuat, atau berwibawa adalah...',
+                opts: ['Low Angle', 'High Angle', 'Bird Eye View', 'Dutch Angle'],
+                ans: 'Low Angle',
+                exp: 'Low angle memposisikan kamera lebih rendah dari subjek sehingga objek tampak dominan.'
+            },
+            {
+                cat: 'DKV', diff: 'Sedang',
+                q: 'Area lebihan di luar garis potong desain cetak (biasanya 3–5 mm) agar tidak muncul garis putih saat dipotong disebut...',
+                opts: ['Bleed', 'Margin', 'Slug', 'Gutter'],
+                ans: 'Bleed',
+                exp: 'Bleed memastikan tinta cetak penuh hingga tepi kertas setelah proses pemotongan mesin.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Standar resolusi minimal yang direkomendasikan untuk mencetak poster atau majalah agar hasil tajam adalah...',
+                opts: ['300 DPI', '72 PPI', '96 DPI', '150 PPI'],
+                ans: '300 DPI',
+                exp: '300 DPI (Dots Per Inch) menghasilkan kerapatan titik tinta halus untuk media cetak jarak dekat.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Teknik penyuntingan video yang memotong adegan tepat saat subjek sedang bergerak agar transisi terasa mulus disebut...',
+                opts: ['Cut on Action', 'J-Cut', 'Jump Cut', 'Cross Dissolve'],
+                ans: 'Cut on Action',
+                exp: 'Cut on Action menyambungkan gerakan dari dua sudut kamera berbeda secara berkesinambungan.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Kurva matematis yang menggunakan titik jangkar (anchor points) dan tuas kendali pada software vektor disebut kurva...',
+                opts: ['Bézier', 'Gaussian', 'Fibonacci', 'Cartesian'],
+                ans: 'Bézier',
+                exp: 'Kurva Bézier ditemukan oleh Pierre Bézier dan menjadi dasar Pen Tool di Illustrator/CorelDRAW.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Prinsip Gestalt yang menjelaskan kecenderungan otak manusia melengkapi bentuk yang terputus menjadi satu kesatuan utuh adalah...',
+                opts: ['Closure', 'Proximity', 'Similarity', 'Continuity'],
+                ans: 'Closure',
+                exp: 'Prinsip Closure memungkinkan logo minimalis terbaca utuh meski ada bagian garis yang sengaja dihilangkan.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Pada kamera miring (tilted) untuk menciptakan ketegangan psikologis atau disorientasi dalam film disebut...',
+                opts: ['Dutch Angle (Canted Angle)', 'Over the Shoulder', 'Establishing Shot', 'Point of View'],
+                ans: 'Dutch Angle (Canted Angle)',
+                exp: 'Dutch Angle memiringkan garis horizon kamera untuk memunculkan suasana dramatis atau tidak stabil.'
+            },
+            {
+                cat: 'DKV', diff: 'Sulit',
+                q: 'Istilah untuk derau bintik-bintik warna yang muncul pada foto saat menggunakan nilai ISO terlalu tinggi adalah...',
+                opts: ['Digital Noise / Grain', 'Chromatic Aberration', 'Vignetting', 'Lens Flare'],
+                ans: 'Digital Noise / Grain',
+                exp: 'ISO tinggi meningkatkan sensitivitas sensor terhadap cahaya namun memicu munculnya noise.'
+            },
+
+            // --- KATEGORI 2: SEPAK BOLA & OLAHRAGA DUNIA (20 SOAL) ---
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Klub raksasa Spanyol yang dijuluki "Los Blancos" dan bermarkas di Stadion Santiago Bernabéu adalah...',
+                opts: ['Real Madrid', 'FC Barcelona', 'Atlético Madrid', 'Valencia CF'],
+                ans: 'Real Madrid',
+                exp: 'Real Madrid dikenal sebagai Los Blancos karena seragam utama mereka yang berwarna putih.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Jumlah pemain inti dari satu tim sepak bola yang berada di lapangan saat pertandingan dimulai adalah...',
+                opts: ['11 pemain', '10 pemain', '9 pemain', '12 pemain'],
+                ans: '11 pemain',
+                exp: 'Setiap tim menurunkan 11 pemain (10 pemain lapangan dan 1 penjaga gawang).'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Negara yang berhasil menjuarai Piala Dunia FIFA 2022 di Qatar adalah...',
+                opts: ['Argentina', 'Prancis', 'Brasil', 'Kroasia'],
+                ans: 'Argentina',
+                exp: 'Argentina yang dipimpin Lionel Messi mengalahkan Prancis lewat adu penalti di final Piala Dunia 2022.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Durasi waktu normal pertandingan sepak bola profesional dalam dua babak adalah...',
+                opts: ['90 menit', '80 menit', '60 menit', '120 menit'],
+                ans: '90 menit',
+                exp: 'Pertandingan sepak bola terdiri dari 2 babak masing-masing 45 menit (total 90 menit).'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Cabang olahraga bulu tangkis menggunakan bola berbulu yang disebut...',
+                opts: ['Shuttlecock (Kok)', 'Puck', 'Slam Ball', 'Birdie Net'],
+                ans: 'Shuttlecock (Kok)',
+                exp: 'Shuttlecock terbuat dari bulu angsa atau bahan sintetis dengan ujung gabus.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Pesta olahraga terbesar di dunia yang diselenggarakan setiap 4 tahun sekali adalah...',
+                opts: ['Olimpiade (Olympic Games)', 'Asian Games', 'SEA Games', 'Piala Thomas'],
+                ans: 'Olimpiade (Olympic Games)',
+                exp: 'Olimpiade mempertemukan ribuan atlet dari seluruh negara di berbagai cabang olahraga.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Mudah',
+                q: 'Induk organisasi sepak bola tertinggi di Indonesia adalah...',
+                opts: ['PSSI', 'FIFA', 'AFC', 'PBSI'],
+                ans: 'PSSI',
+                exp: 'PSSI (Persatuan Sepak Bola Seluruh Indonesia) didirikan pada 19 April 1930.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Klub dengan koleksi gelar juara UEFA Champions League terbanyak sepanjang sejarah adalah...',
+                opts: ['Real Madrid', 'AC Milan', 'Bayern München', 'Liverpool'],
+                ans: 'Real Madrid',
+                exp: 'Real Madrid adalah penguasa Eropa dengan koleksi 15 gelar UEFA Champions League.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Pemain sepak bola yang mencetak gol terkenal "Tangan Tuhan" pada Piala Dunia 1986 adalah...',
+                opts: ['Diego Maradona', 'Pelé', 'Zinedine Zidane', 'Johan Cruyff'],
+                ans: 'Diego Maradona',
+                exp: 'Diego Maradona mencetak gol ikonik tersebut saat Argentina melawan Inggris di perempat final 1986.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Tembakan bebas langsung di dalam kotak penalti akibat pelanggaran pemain bertahan disebut tendangan...',
+                opts: ['Penalti', 'Tendangan Sudut', 'Tendangan Gawang', 'Throw-in'],
+                ans: 'Penalti',
+                exp: 'Tendangan penalti dilakukan dari titik putih berjarak 11 meter dari garis gawang.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Dalam permainan bola basket, tembakan yang masuk dari luar garis lengkung bernilai...',
+                opts: ['3 poin', '2 poin', '1 poin', '4 poin'],
+                ans: '3 poin',
+                exp: 'Tembakan dari luar garis three-point arc menghasilkan 3 poin.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Sirkuit balap MotoGP kebanggaan Indonesia yang terletak di Lombok, NTB adalah...',
+                opts: ['Sirkuit Internasional Pertamina Mandalika', 'Sirkuit Sentul', 'Sirkuit Sepang', 'Sirkuit Buriram'],
+                ans: 'Sirkuit Internasional Pertamina Mandalika',
+                exp: 'Sirkuit Mandalika menjadi tuan rumah ajang balap dunia MotoGP dan WSBK di Lombok.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Istilah dalam sepak bola ketika seorang pemain mencetak tiga gol dalam satu pertandingan adalah...',
+                opts: ['Hat-trick', 'Brace', 'Quattrick', 'Clean Sheet'],
+                ans: 'Hat-trick',
+                exp: 'Hat-trick berarti 3 gol oleh satu pemain dalam satu laga, sedangkan 2 gol disebut brace.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sedang',
+                q: 'Pelatih asal Korea Selatan yang membawa Timnas Indonesia lolos ke babak 16 besar Piala Asia 2023 adalah...',
+                opts: ['Shin Tae-yong', 'Park Hang-seo', 'Luis Milla', 'Alfred Riedl'],
+                ans: 'Shin Tae-yong',
+                exp: 'Shin Tae-yong mencatatkan sejarah membawa Garuda melaju ke fase gugur Piala Asia untuk pertama kalinya.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Siapakah pencetak gol terbanyak sepanjang masa dalam sejarah putaran final Piala Dunia FIFA pria (16 gol)?',
+                opts: ['Miroslav Klose', 'Ronaldo Nazário', 'Lionel Messi', 'Kylian Mbappé'],
+                ans: 'Miroslav Klose',
+                exp: 'Striker Jerman Miroslav Klose memegang rekor 16 gol sepanjang empat edisi Piala Dunia (2002–2014).'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Negara pertama dari benua Asia yang berhasil mencapai babak semifinal Piala Dunia FIFA (2002) adalah...',
+                opts: ['Korea Selatan', 'Jepang', 'Arab Saudi', 'Australia'],
+                ans: 'Korea Selatan',
+                exp: 'Korea Selatan mencapai semifinal Piala Dunia 2002 saat menjadi tuan rumah bersama Jepang.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Ganda putri bulu tangkis Indonesia peraih medali emas Olimpiade Tokyo 2020 adalah...',
+                opts: ['Greysia Polii / Apriyani Rahayu', 'Liliyana Natsir / Debby Susanto', 'Siti Fadia / Ribka Sugiarto', 'Susy Susanti / Mia Audina'],
+                ans: 'Greysia Polii / Apriyani Rahayu',
+                exp: 'Greysia/Apriyani meraih emas bersejarah di Olimpiade Tokyo 2020 mengalahkan pasangan Tiongkok.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Klub Liga Inggris yang menjuarai Premier League musim 2003–2004 tanpa terkalahkan ("The Invincibles") adalah...',
+                opts: ['Arsenal', 'Manchester United', 'Chelsea', 'Manchester City'],
+                ans: 'Arsenal',
+                exp: 'Arsenal asuhan Arsène Wenger mencatat 26 menang dan 12 seri dalam 38 pertandingan liga.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Penghargaan individu tahunan bagi pesepak bola terbaik dunia yang diberikan oleh majalah France Football adalah...',
+                opts: ['Ballon d\'Or', 'Golden Boy', 'Puskás Award', 'Yashin Trophy'],
+                ans: 'Ballon d\'Or',
+                exp: 'Ballon d\'Or (Bola Emas) merupakan penghargaan individu paling prestisius dalam sepak bola.'
+            },
+            {
+                cat: 'Olahraga', diff: 'Sulit',
+                q: 'Berapa tinggi net resmi bola voli putra dalam pertandingan internasional FIVB?',
+                opts: ['2,43 meter', '2,24 meter', '2,50 meter', '2,35 meter'],
+                ans: '2,43 meter',
+                exp: 'Tinggi net voli putra adalah 2,43 meter, sedangkan untuk putri adalah 2,24 meter.'
+            },
+
+            // --- KATEGORI 3: PENGETAHUAN UMUM & NUSANTARA (20 SOAL) ---
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Ibu kota Provinsi Jawa Barat tempat Kabupaten Bogor dan Cibinong berada adalah...',
+                opts: ['Bandung', 'Bogor', 'Bekasi', 'Depok'],
+                ans: 'Bandung',
+                exp: 'Kota Bandung adalah ibu kota Provinsi Jawa Barat.'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Semboyan negara Indonesia yang tertulis pada pita burung Garuda Pancasila adalah...',
+                opts: ['Bhinneka Tunggal Ika', 'Tut Wuri Handayani', 'Ing Ngarsa Sung Tuladha', 'Gemah Ripah Loh Jinawi'],
+                ans: 'Bhinneka Tunggal Ika',
+                exp: 'Bhinneka Tunggal Ika berarti "Berbeda-beda tetapi tetap satu jua".'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Planet terdekat dengan Matahari dalam sistem tata surya kita adalah...',
+                opts: ['Merkurius', 'Venus', 'Mars', 'Bumi'],
+                ans: 'Merkurius',
+                exp: 'Merkurius adalah planet terkecil sekaligus terdekat dengan Matahari.'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Alat musik tradisional khas Jawa Barat yang terbuat dari bambu dan dimainkan dengan digoyangkan adalah...',
+                opts: ['Angklung', 'Gamelan', 'Sasando', 'Kolintang'],
+                ans: 'Angklung',
+                exp: 'Angklung berasal dari Jawa Barat dan telah diakui UNESCO sebagai Warisan Budaya Takbenda.'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Tanggal diperingatinya Hari Pendidikan Nasional di Indonesia setiap tahunnya adalah...',
+                opts: ['2 Mei', '20 Mei', '17 Agustus', '28 Oktober'],
+                ans: '2 Mei',
+                exp: '2 Mei adalah hari kelahiran Ki Hadjar Dewantara, Bapak Pendidikan Nasional Indonesia.'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Gas utama yang dibutuhkan manusia untuk bernapas dan dihasilkan oleh fotosintesis tumbuhan adalah...',
+                opts: ['Oksigen (O₂)', 'Karbon Dioksida (CO₂)', 'Nitrogen (N₂)', 'Helium (He)'],
+                ans: 'Oksigen (O₂)',
+                exp: 'Tumbuhan menyerap CO₂ dan melepaskan oksigen yang vital bagi makhluk hidup.'
+            },
+            {
+                cat: 'Umum', diff: 'Mudah',
+                q: 'Candi Buddha terbesar di dunia yang terletak di Magelang, Jawa Tengah adalah...',
+                opts: ['Candi Borobudur', 'Candi Prambanan', 'Candi Mendut', 'Candi Muara Takus'],
+                ans: 'Candi Borobudur',
+                exp: 'Candi Borobudur dibangun pada masa Dinasti Syailendra dan memiliki 504 arca Buddha.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Danau vulkanik terbesar di Indonesia dan Asia Tenggara yang terletak di Sumatera Utara adalah...',
+                opts: ['Danau Toba', 'Danau Singkarak', 'Danau Maninjau', 'Danau Ranau'],
+                ans: 'Danau Toba',
+                exp: 'Danau Toba terbentuk akibat letusan supervolcano purba dengan Pulau Samosir di tengahnya.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Penemu mesin cetak bergerak (movable type) di Eropa pada abad ke-15 yang merevolusi dunia literasi adalah...',
+                opts: ['Johannes Gutenberg', 'Alexander Graham Bell', 'Thomas Alva Edison', 'Nikola Tesla'],
+                ans: 'Johannes Gutenberg',
+                exp: 'Johannes Gutenberg menciptakan mesin cetak logam di Mainz, Jerman sekitar tahun 1440.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Selat yang memisahkan Pulau Jawa dengan Pulau Sumatera adalah...',
+                opts: ['Selat Sunda', 'Selat Bali', 'Selat Malaka', 'Selat Makassar'],
+                ans: 'Selat Sunda',
+                exp: 'Selat Sunda menghubungkan Laut Jawa dengan Samudra Hindia di antara Jawa dan Sumatera.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Tokoh pahlawan nasional yang menjahit bendera Merah Putih untuk dikibarkan pada 17 Agustus 1945 adalah...',
+                opts: ['Fatmawati', 'R.A. Kartini', 'Cut Nyak Dien', 'Dewi Sartika'],
+                ans: 'Fatmawati',
+                exp: 'Ibu Fatmawati Soekarno menjahit Sang Saka Merah Putih menggunakan mesin jahit tangan.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Satuan internasional (SI) untuk mengukur kuat arus listrik adalah...',
+                opts: ['Ampere', 'Volt', 'Ohm', 'Watt'],
+                ans: 'Ampere',
+                exp: 'Ampere (A) adalah satuan kuat arus listrik, sedangkan Volt untuk tegangan dan Ohm untuk hambatan.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Komodo (Varanus komodoensis) merupakan satwa endemik Indonesia yang berasal dari provinsi...',
+                opts: ['Nusa Tenggara Timur', 'Nusa Tenggara Barat', 'Bali', 'Maluku'],
+                ans: 'Nusa Tenggara Timur',
+                exp: 'Komodo hidup alami di Pulau Komodo, Rinca, Flores, dan Gili Motang di Provinsi NTT.'
+            },
+            {
+                cat: 'Umum', diff: 'Sedang',
+                q: 'Peristiwa bersejarah Kongres Pemuda II yang melahirkan ikrar Sumpah Pemuda terjadi pada tanggal...',
+                opts: ['28 Oktober 1928', '20 Mei 1908', '10 November 1945', '1 Juni 1945'],
+                ans: '28 Oktober 1928',
+                exp: 'Sumpah Pemuda menegaskan satu tanah air, satu bangsa, dan satu bahasa persatuan: Indonesia.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Unsur kimia dengan nomor atom 79 dan simbol "Au" yang bernilai tinggi adalah...',
+                opts: ['Emas (Aurum)', 'Perak (Argentum)', 'Tembaga (Cuprum)', 'Platina'],
+                ans: 'Emas (Aurum)',
+                exp: 'Simbol Au berasal dari bahasa Latin "Aurum" yang berarti emas.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Puncak gunung tertinggi di Indonesia yang memiliki salju abadi di Papua adalah...',
+                opts: ['Puncak Jaya (Carstensz Pyramid)', 'Gunung Kerinci', 'Gunung Rinjani', 'Gunung Semeru'],
+                ans: 'Puncak Jaya (Carstensz Pyramid)',
+                exp: 'Puncak Jaya memiliki ketinggian 4.884 mdpl dan merupakan salah satu dari Seven Summits dunia.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Ilmuwan perempuan pertama yang meraih dua Hadiah Nobel dalam dua bidang sains berbeda (Fisika & Kimia) adalah...',
+                opts: ['Marie Curie', 'Rosalind Franklin', 'Ada Lovelace', 'Jane Goodall'],
+                ans: 'Marie Curie',
+                exp: 'Marie Curie meraih Nobel Fisika (1903) dan Nobel Kimia (1911) atas penelitian radioaktivitas.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Garis khayal yang membagi wilayah fauna Indonesia bagian barat (Asiatis) dan tengah (Peralihan) adalah garis...',
+                opts: ['Garis Wallace', 'Garis Weber', 'Garis Khatulistiwa', 'Garis Bujur Timur'],
+                ans: 'Garis Wallace',
+                exp: 'Garis Wallace membentang melewati Selat Makassar dan Selat Lombok.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Lapisan atmosfer Bumi tempat terjadinya sebagian besar fenomena cuaca seperti hujan, awan, dan petir adalah...',
+                opts: ['Troposfer', 'Stratosfer', 'Mesosfer', 'Termosfer'],
+                ans: 'Troposfer',
+                exp: 'Troposfer adalah lapisan atmosfer terendah (0–12 km) yang bersentuhan langsung dengan permukaan Bumi.'
+            },
+            {
+                cat: 'Umum', diff: 'Sulit',
+                q: 'Negara dengan jumlah pulau terbanyak di dunia (lebih dari 260.000 pulau) adalah...',
+                opts: ['Swedia', 'Indonesia', 'Filipina', 'Jepang'],
+                ans: 'Swedia',
+                exp: 'Swedia tercatat memiliki lebih dari 267.570 pulau pesisir dan danau, disusul Norwegia dan Finlandia.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. WEB AUDIO API TV STUDIO SOUND EFFECTS ENGINE
+        // =========================================================================
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playStudioSound(type) {
+            if (isMuted) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'intro') {
+                // TV Game Show Opening Fanfare Jingle
+                const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 523.25];
+                const times = [0, 0.11, 0.22, 0.34, 0.50, 0.64];
+                const durs  = [0.1, 0.1, 0.1, 0.14, 0.12, 0.35];
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + times[i]);
+                    gain.gain.setValueAtTime(0.22, now + times[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + times[i] + durs[i]);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + times[i]);
+                    osc.stop(now + times[i] + durs[i]);
+                });
+            } else if (type === 'tick') {
+                // Crisp studio clock tick
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(780, now);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } else if (type === 'urgentTick') {
+                // High tension double-pulse tick (< 5s)
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1046.5, now);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.085);
+            } else if (type === 'correct') {
+                // TV Quiz Bell Ding!
+                const freqs = [587.33, 880.00, 1174.66];
+                freqs.forEach((f, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.24, now + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.06 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 0.36);
+                });
+            } else if (type === 'wrong') {
+                // Game Show Buzzer
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc1.type = 'sawtooth';
+                osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(145, now);
+                osc2.frequency.setValueAtTime(138, now);
+                osc1.frequency.linearRampToValueAtTime(110, now + 0.38);
+                osc2.frequency.linearRampToValueAtTime(104, now + 0.38);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.4);
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.4);
+                osc2.stop(now + 0.4);
+            } else if (type === 'beep') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, now);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.12);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'victory') {
+                // Grand Podium Fanfare
+                const melody = [
+                    { f: 523.25, t: 0.00, d: 0.14 },
+                    { f: 659.25, t: 0.14, d: 0.14 },
+                    { f: 783.99, t: 0.28, d: 0.14 },
+                    { f: 1046.50, t: 0.44, d: 0.35 },
+                    { f: 783.99, t: 0.82, d: 0.15 },
+                    { f: 1046.50, t: 1.00, d: 0.55 }
+                ];
+                melody.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    gain.gain.setValueAtTime(0.25, now + n.t);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + n.t + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d);
+                });
+            }
+        }
+
+        function toggleAudioMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('icon-sound');
+            const label = document.getElementById('label-sound');
+            if (isMuted) {
+                icon.setAttribute('data-lucide', 'volume-x');
+                label.textContent = 'SFX OFF';
+            } else {
+                icon.setAttribute('data-lucide', 'volume-2');
+                label.textContent = 'SFX ON';
+                playStudioSound('beep');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 3. GAME STATE & CONFIGURATION
+        // =========================================================================
+        const DIFFICULTY_CONFIG = {
+            Mudah:  { time: 20, basePoints: 100 },
+            Sedang: { time: 15, basePoints: 150 },
+            Sulit:  { time: 10, basePoints: 200 }
+        };
+
+        let config = {
+            mode: 'duel',          // 'duel' | 'solo'
+            category: 'DKV',       // 'DKV' | 'Olahraga' | 'Umum' | 'Campuran'
+            difficulty: 'Sedang',  // 'Mudah' | 'Sedang' | 'Sulit'
+            questionCount: 15      // 15 | 20
+        };
+
+        let players = {
+            1: { name: 'Pemain 1', avatar: '🎨', score: 0, baseScore: 0, bonusScore: 0, correct: 0, answered: 0 },
+            2: { name: 'Pemain 2', avatar: '📸', score: 0, baseScore: 0, bonusScore: 0, correct: 0, answered: 0 }
+        };
+
+        let matchQuestions = [];
+        let currentQuestionIndex = 0;
+        let activePlayer = 1; // 1 or 2
+        let timerInterval = null;
+        let handoverInterval = null;
+        let timeLeft = 15;
+        let totalTimeForQuestion = 15;
+        let questionStartTimeMs = 0;
+        let isQuestionAnswered = false;
+
+        // =========================================================================
+        // 4. LOBBY SELECTION HANDLERS
+        // =========================================================================
+        function setGameMode(mode) {
+            config.mode = mode;
+            const btnDuel = document.getElementById('mode-btn-duel');
+            const btnSolo = document.getElementById('mode-btn-solo');
+            const p2Card = document.getElementById('p2-setup-card');
+
+            if (mode === 'duel') {
+                btnDuel.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 text-left flex items-center gap-3.5 transition-all shadow-neon-gold';
+                btnSolo.className = 'p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left flex items-center gap-3.5 transition-all';
+                p2Card.classList.remove('opacity-35', 'pointer-events-none');
+            } else {
+                btnSolo.className = 'p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 text-left flex items-center gap-3.5 transition-all shadow-neon-gold';
+                btnDuel.className = 'p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left flex items-center gap-3.5 transition-all';
+                p2Card.classList.add('opacity-35', 'pointer-events-none');
+            }
+            playStudioSound('beep');
+        }
+
+        function selectAvatar(playerNum, emoji) {
+            players[playerNum].avatar = emoji;
+            const cls = playerNum === 1 ? '.p1-av' : '.p2-av';
+            const activeStyle = playerNum === 1
+                ? 'w-7 h-7 rounded-lg bg-cyan-500/30 border border-cyan-400 text-sm flex items-center justify-center'
+                : 'w-7 h-7 rounded-lg bg-pink-500/30 border border-pink-400 text-sm flex items-center justify-center';
+            const inactiveStyle = 'w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-sm flex items-center justify-center';
+
+            document.querySelectorAll(cls).forEach(btn => {
+                btn.className = btn.textContent.trim() === emoji ? activeStyle : inactiveStyle;
+            });
+            playStudioSound('beep');
+        }
+
+        function setCategory(cat) {
+            config.category = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition-all';
+                } else {
+                    btn.className = 'cat-btn p-3 rounded-2xl border-2 border-slate-700 bg-slate-900/70 hover:border-slate-500 text-left transition-all';
+                }
+            });
+            playStudioSound('beep');
+        }
+
+        function setDifficulty(diff) {
+            config.difficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                if (btn.dataset.diff === diff) {
+                    btn.className = 'diff-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-400/15 text-center transition-all';
+                } else {
+                    btn.className = 'diff-btn p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-center transition-all';
+                }
+            });
+            playStudioSound('beep');
+        }
+
+        function setQuestionCount(count) {
+            config.questionCount = count;
+            document.querySelectorAll('.qcount-btn').forEach(btn => {
+                if (Number(btn.dataset.qcount) === count) {
+                    btn.className = 'qcount-btn p-2.5 rounded-xl border-2 border-amber-400 bg-amber-400/15 text-center transition-all';
+                } else {
+                    btn.className = 'qcount-btn p-2.5 rounded-xl border-2 border-slate-700 bg-slate-900/70 text-center transition-all';
+                }
+            });
+            playStudioSound('beep');
+        }
+
+        // Fisher-Yates Unbiased Shuffle Algorithm
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildMatchDeck() {
+            let pool = [];
+            if (config.category === 'Campuran') {
+                pool = [...QUESTION_BANK];
+            } else {
+                pool = QUESTION_BANK.filter(q => q.cat === config.category);
+            }
+
+            // Prioritize matching difficulty first, then fill with remaining from category so we always get 15 or 20 questions
+            const primary = shuffleArray(pool.filter(q => q.diff === config.difficulty));
+            const secondary = shuffleArray(pool.filter(q => q.diff !== config.difficulty));
+            const combined = [...primary, ...secondary].slice(0, config.questionCount);
+
+            // Shuffle question order and shuffle options inside every question
+            return shuffleArray(combined).map(item => ({
+                ...item,
+                shuffledOpts: shuffleArray(item.opts)
+            }));
+        }
+
+        // =========================================================================
+        // 5. START QUIZ & TURN FLOW
+        // =========================================================================
+        function startQuizShow() {
+            ensureAudio();
+            stopConfetti();
+
+            const p1Input = document.getElementById('input-p1-name').value.trim();
+            const p2Input = document.getElementById('input-p2-name').value.trim();
+
+            players[1] = {
+                name: p1Input || 'Pemain 1',
+                avatar: players[1].avatar,
+                score: 0, baseScore: 0, bonusScore: 0, correct: 0, answered: 0
+            };
+            players[2] = {
+                name: p2Input || 'Pemain 2',
+                avatar: players[2].avatar,
+                score: 0, baseScore: 0, bonusScore: 0, correct: 0, answered: 0
+            };
+
+            matchQuestions = buildMatchDeck();
+            currentQuestionIndex = 0;
+            activePlayer = 1;
+
+            // Update Arena Scoreboard Pods
+            document.getElementById('arena-p1-name').textContent = players[1].name;
+            document.getElementById('arena-p1-avatar').textContent = players[1].avatar;
+            document.getElementById('arena-p1-score').textContent = '0';
+
+            const podP2 = document.getElementById('pod-p2');
+            if (config.mode === 'solo') {
+                podP2.classList.add('opacity-40');
+                document.getElementById('arena-p2-name').textContent = 'Mode Solo';
+                document.getElementById('arena-p2-avatar').textContent = '🎯';
+                document.getElementById('arena-p2-score').textContent = '-';
+                document.getElementById('arena-p2-status').textContent = 'Latihan';
+            } else {
+                podP2.classList.remove('opacity-40');
+                document.getElementById('arena-p2-name').textContent = players[2].name;
+                document.getElementById('arena-p2-avatar').textContent = players[2].avatar;
+                document.getElementById('arena-p2-score').textContent = '0';
+            }
+
+            document.getElementById('screen-lobby').classList.add('hidden');
+            document.getElementById('screen-podium').classList.add('hidden');
+            document.getElementById('btn-quit-match').classList.remove('hidden');
+
+            playStudioSound('intro');
+            prepareNextTurn();
+        }
+
+        function prepareNextTurn() {
+            clearInterval(timerInterval);
+            clearInterval(handoverInterval);
+
+            if (currentQuestionIndex >= matchQuestions.length) {
+                showWinnerPodium();
+                return;
+            }
+
+            // In Duel mode, alternate active player every question (Q1->P1, Q2->P2, Q3->P1...)
+            if (config.mode === 'duel') {
+                activePlayer = (currentQuestionIndex % 2 === 0) ? 1 : 2;
+                showHandoverScreen();
+            } else {
+                activePlayer = 1;
+                loadQuestionIntoArena();
+            }
+        }
+
+        function showHandoverScreen() {
+            document.getElementById('screen-arena').classList.add('hidden');
+            const handoverSec = document.getElementById('screen-handover');
+            const card = document.getElementById('handover-card');
+            const nameEl = document.getElementById('handover-player-name');
+            const inlineEl = document.getElementById('handover-player-inline');
+            const avatarEl = document.getElementById('handover-avatar');
+            const btnReady = document.getElementById('btn-handover-ready');
+
+            const p = players[activePlayer];
+            document.getElementById('handover-progress-label').textContent = `SOAL ${currentQuestionIndex + 1} / ${matchQuestions.length}`;
+            avatarEl.textContent = p.avatar;
+            nameEl.textContent = p.name;
+            inlineEl.textContent = p.name;
+
+            if (activePlayer === 1) {
+                card.className = 'max-w-lg mx-auto bg-studio-panel/95 backdrop-blur-xl rounded-3xl p-6 sm:p-9 border-2 border-cyan-400 shadow-neon-cyan text-center space-y-5';
+                nameEl.className = 'font-display font-black text-2xl sm:text-3xl text-cyan-300 mt-1';
+                btnReady.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-display font-black text-base sm:text-lg tracking-wider uppercase shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2';
+            } else {
+                card.className = 'max-w-lg mx-auto bg-studio-panel/95 backdrop-blur-xl rounded-3xl p-6 sm:p-9 border-2 border-pink-400 shadow-neon-magenta text-center space-y-5';
+                nameEl.className = 'font-display font-black text-2xl sm:text-3xl text-pink-300 mt-1';
+                btnReady.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-display font-black text-base sm:text-lg tracking-wider uppercase shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2';
+            }
+
+            document.getElementById('handover-countdown-box').classList.add('hidden');
+            btnReady.classList.remove('hidden');
+            handoverSec.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function triggerTurnCountdown() {
+            const btnReady = document.getElementById('btn-handover-ready');
+            const cdBox = document.getElementById('handover-countdown-box');
+            const cdNum = document.getElementById('handover-countdown-num');
+
+            btnReady.classList.add('hidden');
+            cdBox.classList.remove('hidden');
+
+            let count = 3;
+            cdNum.textContent = count;
+            playStudioSound('beep');
+
+            handoverInterval = setInterval(() => {
+                count -= 1;
+                if (count > 0) {
+                    cdNum.textContent = count;
+                    playStudioSound('beep');
+                } else {
+                    clearInterval(handoverInterval);
+                    document.getElementById('screen-handover').classList.add('hidden');
+                    loadQuestionIntoArena();
+                }
+            }, 600);
+        }
+
+        // =========================================================================
+        // 6. QUESTION RENDERING, TIMER & SCORING ENGINE
+        // =========================================================================
+        function loadQuestionIntoArena() {
+            isQuestionAnswered = false;
+            const qObj = matchQuestions[currentQuestionIndex];
+            const diffSettings = DIFFICULTY_CONFIG[config.difficulty];
+            totalTimeForQuestion = diffSettings.time;
+            timeLeft = totalTimeForQuestion;
+            questionStartTimeMs = performance.now();
+
+            // Highlight active player pod
+            const pod1 = document.getElementById('pod-p1');
+            const pod2 = document.getElementById('pod-p2');
+            const turnPill = document.getElementById('active-turn-pill');
+
+            if (activePlayer === 1) {
+                pod1.className = 'col-span-5 sm:col-span-5 bg-cyan-950/50 rounded-2xl p-2.5 sm:p-3.5 border-2 border-cyan-400 shadow-neon-cyan transition-all duration-300';
+                document.getElementById('arena-p1-status').textContent = 'SEDANG MENJAWAB';
+                document.getElementById('arena-p1-status').className = 'text-[10px] font-extrabold text-cyan-300';
+                if (config.mode === 'duel') {
+                    pod2.className = 'col-span-5 sm:col-span-5 bg-studio-panel/60 rounded-2xl p-2.5 sm:p-3.5 border-2 border-slate-800 opacity-60 transition-all duration-300';
+                    document.getElementById('arena-p2-status').textContent = 'Menunggu';
+                    document.getElementById('arena-p2-status').className = 'text-[10px] font-semibold text-slate-400';
+                }
+                turnPill.className = 'px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-display font-extrabold uppercase tracking-wide';
+                turnPill.textContent = `Giliran: ${players[1].avatar} ${players[1].name}`;
+            } else {
+                pod2.className = 'col-span-5 sm:col-span-5 bg-pink-950/50 rounded-2xl p-2.5 sm:p-3.5 border-2 border-pink-400 shadow-neon-magenta transition-all duration-300';
+                document.getElementById('arena-p2-status').textContent = 'SEDANG MENJAWAB';
+                document.getElementById('arena-p2-status').className = 'text-[10px] font-extrabold text-pink-300';
+
+                pod1.className = 'col-span-5 sm:col-span-5 bg-studio-panel/60 rounded-2xl p-2.5 sm:p-3.5 border-2 border-slate-800 opacity-60 transition-all duration-300';
+                document.getElementById('arena-p1-status').textContent = 'Menunggu';
+                document.getElementById('arena-p1-status').className = 'text-[10px] font-semibold text-slate-400';
+
+                turnPill.className = 'px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400 text-pink-300 text-xs font-display font-extrabold uppercase tracking-wide';
+                turnPill.textContent = `Giliran: ${players[2].avatar} ${players[2].name}`;
+            }
+
+            // Populate Question Card
+            document.getElementById('q-number-badge').textContent = `SOAL ${currentQuestionIndex + 1} / ${matchQuestions.length}`;
+            const catNames = { DKV: 'DKV & Multimedia', Olahraga: 'Sepak Bola & Sport', Umum: 'Pengetahuan Umum' };
+            document.getElementById('q-category-badge').textContent = `${catNames[qObj.cat] || qObj.cat} • ${qObj.diff}`;
+            document.getElementById('question-text').textContent = qObj.q;
+
+            // Render Options A, B, C, D
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = qObj.shuffledOpts.map((optText, idx) => `
+                <button type="button" onclick="handleAnswerSelect(this, '${escapeQuotes(optText)}')"
+                    data-opt="${escapeQuotes(optText)}"
+                    class="quiz-option-btn w-full p-3.5 sm:p-4 rounded-2xl text-left flex items-center gap-3.5 group">
+                    <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 group-hover:bg-amber-400 group-hover:text-slate-950 font-digital font-black text-sm text-amber-300 flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-display font-semibold text-xs sm:text-sm md:text-base text-slate-100 leading-snug">
+                        ${escapeHtml(optText)}
+                    </span>
+                </button>
+            `).join('');
+
+            document.getElementById('answer-feedback-box').classList.add('hidden');
+            document.getElementById('screen-arena').classList.remove('hidden');
+
+            updateTimerVisuals();
+            startQuestionTimer();
+            lucide.createIcons();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isQuestionAnswered) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+
+                timeLeft -= 1;
+                updateTimerVisuals();
+
+                if (timeLeft > 0) {
+                    if (timeLeft <= 5) {
+                        playStudioSound('urgentTick');
+                    } else {
+                        playStudioSound('tick');
+                    }
+                } else {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerVisuals() {
+            const textEl = document.getElementById('timer-seconds-text');
+            const circleEl = document.getElementById('timer-circle-progress');
+            const barEl = document.getElementById('timer-linear-bar');
+            const wrapperEl = document.getElementById('timer-ring-wrapper');
+
+            const safeTime = Math.max(0, timeLeft);
+            textEl.textContent = safeTime;
+
+            const ratio = safeTime / totalTimeForQuestion;
+            const circumference = 169.65; // 2 * PI * 27
+            circleEl.style.strokeDashoffset = circumference * (1 - ratio);
+            barEl.style.width = `${ratio * 100}%`;
+
+            if (safeTime <= 5) {
+                circleEl.setAttribute('stroke', '#f43f5e');
+                textEl.className = 'absolute font-digital font-black text-base sm:text-xl text-rose-400';
+                wrapperEl.classList.add('timer-urgent');
+            } else {
+                circleEl.setAttribute('stroke', '#fbbf24');
+                textEl.className = 'absolute font-digital font-black text-base sm:text-xl text-white';
+                wrapperEl.classList.remove('timer-urgent');
+            }
+        }
+
+        function handleAnswerSelect(btnEl, selectedOption) {
+            if (isQuestionAnswered) return;
+            isQuestionAnswered = true;
+            clearInterval(timerInterval);
+            document.getElementById('timer-ring-wrapper').classList.remove('timer-urgent');
+
+            const qObj = matchQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === qObj.ans;
+            const elapsedSec = (performance.now() - questionStartTimeMs) / 1000;
+            const remainingFraction = Math.max(0, (totalTimeForQuestion - elapsedSec) / totalTimeForQuestion);
+
+            players[activePlayer].answered += 1;
+
+            // Highlight buttons
+            document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+                btn.disabled = true;
+                const val = btn.dataset.opt;
+                if (val === qObj.ans) {
+                    btn.classList.add('quiz-option-correct');
+                } else if (btn === btnEl && !isCorrect) {
+                    btn.classList.add('quiz-option-wrong');
+                } else {
+                    btn.classList.add('quiz-option-dimmed');
+                }
+            });
+
+            const feedbackBox = document.getElementById('answer-feedback-box');
+            const statusBadge = document.getElementById('feedback-status-badge');
+            const speedBadge = document.getElementById('feedback-speed-bonus');
+            const expText = document.getElementById('feedback-explanation');
+
+            if (isCorrect) {
+                const basePts = DIFFICULTY_CONFIG[config.difficulty].basePoints;
+                // Speed Bonus up to +50 pts proportional to remaining time
+                const speedBonus = Math.round(remainingFraction * 50);
+                const totalEarned = basePts + speedBonus;
+
+                players[activePlayer].correct += 1;
+                players[activePlayer].baseScore += basePts;
+                players[activePlayer].bonusScore += speedBonus;
+                players[activePlayer].score += totalEarned;
+
+                document.getElementById(`arena-p${activePlayer}-score`).textContent = players[activePlayer].score;
+
+                playStudioSound('correct');
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                statusBadge.className = 'font-display font-black text-sm uppercase text-emerald-400';
+                statusBadge.textContent = `✅ JAWABAN BENAR! +${basePts} POIN`;
+
+                if (speedBonus > 0) {
+                    speedBadge.classList.remove('hidden');
+                    speedBadge.textContent = speedBonus >= 35
+                        ? `⚡ SUPER CEPAT! +${speedBonus}`
+                        : `⚡ BONUS KECEPATAN +${speedBonus}`;
+                } else {
+                    speedBadge.classList.add('hidden');
+                }
+            } else {
+                playStudioSound('wrong');
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl border border-rose-500/40 bg-rose-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                statusBadge.className = 'font-display font-black text-sm uppercase text-rose-400';
+                statusBadge.textContent = `❌ KURANG TEPAT! (0 POIN)`;
+                speedBadge.classList.add('hidden');
+            }
+
+            expText.textContent = qObj.exp;
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.querySelector('span').textContent =
+                currentQuestionIndex + 1 >= matchQuestions.length ? 'Lihat Podium Juara' : 'Soal Berikutnya';
+
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function handleTimeOut() {
+            if (isQuestionAnswered) return;
+            isQuestionAnswered = true;
+            document.getElementById('timer-ring-wrapper').classList.remove('timer-urgent');
+
+            const qObj = matchQuestions[currentQuestionIndex];
+            players[activePlayer].answered += 1;
+
+            document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.opt === qObj.ans) {
+                    btn.classList.add('quiz-option-correct');
+                } else {
+                    btn.classList.add('quiz-option-dimmed');
+                }
+            });
+
+            playStudioSound('wrong');
+
+            const feedbackBox = document.getElementById('answer-feedback-box');
+            const statusBadge = document.getElementById('feedback-status-badge');
+            const speedBadge = document.getElementById('feedback-speed-bonus');
+            const expText = document.getElementById('feedback-explanation');
+
+            feedbackBox.className = 'mt-5 p-4 rounded-2xl border border-amber-500/40 bg-amber-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+            statusBadge.className = 'font-display font-black text-sm uppercase text-amber-400';
+            statusBadge.textContent = `⏰ WAKTU HABIS! (0 POIN)`;
+            speedBadge.classList.add('hidden');
+            expText.textContent = `Jawaban yang benar: ${qObj.ans}. ${qObj.exp}`;
+
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.querySelector('span').textContent =
+                currentQuestionIndex + 1 >= matchQuestions.length ? 'Lihat Podium Juara' : 'Soal Berikutnya';
+
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function proceedAfterAnswer() {
+            currentQuestionIndex += 1;
+            prepareNextTurn();
+        }
+
+        // =========================================================================
+        // 7. WINNER PODIUM & CONFETTI CELEBRATION
+        // =========================================================================
+        function showWinnerPodium() {
+            document.getElementById('screen-arena').classList.add('hidden');
+            document.getElementById('screen-handover').classList.add('hidden');
+            document.getElementById('screen-podium').classList.remove('hidden');
+
+            const p1 = players[1];
+            const p2 = players[2];
+
+            const headline = document.getElementById('winner-headline');
+            const subtext = document.getElementById('winner-subtext');
+            const podiumGrid = document.getElementById('podium-cards-grid');
+            const cardP2 = document.getElementById('result-card-p2');
+
+            // Populate P1 Stats
+            document.getElementById('res-p1-avatar').textContent = p1.avatar;
+            document.getElementById('res-p1-name').textContent = p1.name;
+            document.getElementById('res-p1-total').textContent = p1.score;
+            document.getElementById('res-p1-correct').textContent = `${p1.correct}/${p1.answered}`;
+            document.getElementById('res-p1-base').textContent = p1.baseScore;
+            document.getElementById('res-p1-bonus').textContent = `+${p1.bonusScore}`;
+
+            if (config.mode === 'solo') {
+                podiumGrid.className = 'max-w-md mx-auto text-left';
+                cardP2.classList.add('hidden');
+                document.getElementById('res-p1-rank-tag').textContent = `Kategori ${config.category} • ${config.difficulty}`;
+                headline.textContent = `SKOR AKHIR: ${p1.score} POIN!`;
+                subtext.textContent = `Kamu menjawab benar ${p1.correct} dari ${p1.answered} soal di panggung Skansa Arena!`;
+            } else {
+                podiumGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4 text-left';
+                cardP2.classList.remove('hidden');
+
+                document.getElementById('res-p2-avatar').textContent = p2.avatar;
+                document.getElementById('res-p2-name').textContent = p2.name;
+                document.getElementById('res-p2-total').textContent = p2.score;
+                document.getElementById('res-p2-correct').textContent = `${p2.correct}/${p2.answered}`;
+                document.getElementById('res-p2-base').textContent = p2.baseScore;
+                document.getElementById('res-p2-bonus').textContent = `+${p2.bonusScore}`;
+
+                if (p1.score > p2.score) {
+                    headline.textContent = `🏆 JUARA: ${p1.name.toUpperCase()}!`;
+                    subtext.textContent = `Unggul ${p1.score - p2.score} poin atas ${p2.name}!`;
+                    document.getElementById('res-p1-rank-tag').textContent = '🥇 JUARA PERTAMA';
+                    document.getElementById('res-p2-rank-tag').textContent = '🥈 RUNNER UP';
+                } else if (p2.score > p1.score) {
+                    headline.textContent = `🏆 JUARA: ${p2.name.toUpperCase()}!`;
+                    subtext.textContent = `Unggul ${p2.score - p1.score} poin atas ${p1.name}!`;
+                    document.getElementById('res-p2-rank-tag').textContent = '🥇 JUARA PERTAMA';
+                    document.getElementById('res-p1-rank-tag').textContent = '🥈 RUNNER UP';
+                } else {
+                    headline.textContent = `🤝 HASIL SERI (DRAW)!`;
+                    subtext.textContent = `${p1.name} dan ${p2.name} sama-sama kuat dengan ${p1.score} poin!`;
+                    document.getElementById('res-p1-rank-tag').textContent = '🏅 JUARA BERSAMA';
+                    document.getElementById('res-p2-rank-tag').textContent = '🏅 JUARA BERSAMA';
+                }
+            }
+
+            playStudioSound('victory');
+            launchConfetti();
+            lucide.createIcons();
+        }
+
+        function rematchSameSettings() {
+            startQuizShow();
+        }
+
+        function returnToLobby() {
+            clearInterval(timerInterval);
+            clearInterval(handoverInterval);
+            stopConfetti();
+            document.getElementById('screen-arena').classList.add('hidden');
+            document.getElementById('screen-handover').classList.add('hidden');
+            document.getElementById('screen-podium').classList.add('hidden');
+            document.getElementById('btn-quit-match').classList.add('hidden');
+            document.getElementById('screen-lobby').classList.remove('hidden');
+        }
+
+        // Quit Confirmation Modal
+        function confirmQuitToLobby() {
+            const modal = document.getElementById('quit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuitModal() {
+            const modal = document.getElementById('quit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeQuitToLobby() {
+            closeQuitModal();
+            returnToLobby();
+        }
+
+        // =========================================================================
+        // 8. STUDIO CONFETTI PARTICLE SYSTEM
+        // =========================================================================
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#fbbf24', '#06b6d4', '#ec4899', '#34d399', '#f8fafc'];
+            confettiPieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: 7 + Math.random() * 7,
+                h: 4 + Math.random() * 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.2 + Math.random() * 3.5,
+                vx: (Math.random() - 0.5) * 2.5,
+                rot: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 8
+            }));
+
+            function renderConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiPieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.rotSpeed;
+                    if (p.y > canvas.height + 20) {
+                        p.y = -15;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(renderConfetti);
+            }
+            renderConfetti();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Safe HTML & Attribute Escaping Helpers
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function escapeQuotes(str) {
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        // Initialize Icons on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
